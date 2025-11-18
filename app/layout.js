@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "../components/ThemeToggle";
 import SmoothScrollProvider from "../components/SmoothScrollProvider";
 import Menubar from "../components/ui/Menubar";
+import Footer from "@/components/Footer";
 
 const montserrat = Montserrat({
   weight: ["400", "700"],
@@ -59,7 +60,7 @@ export default function RootLayout({ children }) {
             loop
             muted
             playsInline
-            src="https://www.pexels.com/download/video/9867271/"
+            src="https://www.pexels.com/download/video/30767356/"
             className="fixed inset-0 w-full h-full object-cover opacity-130 -z-10"
             poster="https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=1920&q=80"
           >
@@ -68,6 +69,7 @@ export default function RootLayout({ children }) {
           <SmoothScrollProvider>
             <Menubar/>
             {children}
+            <Footer/>
           </SmoothScrollProvider>
         </ThemeProvider>
       <script

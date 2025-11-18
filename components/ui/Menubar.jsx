@@ -1,124 +1,163 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { FaHome, FaUser, FaProjectDiagram, FaEnvelope, FaTimes, FaBars } from "react-icons/fa";
+import { Home, User, FolderKanban, Mail,Briefcase, MessageSquare, Menu, X } from "lucide-react";
 import gsap from "gsap";
-import { ThemeToggle } from "../ThemeToggle";
 
 export default function FloatingMenu() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
+  const circleRef = useRef(null);
 
   const menuItems = [
-    { icon: <FaHome />, label: "Home", href: "#hero" },
-    { icon: <FaUser />, label: "About", href: "#about" },
-    { icon: <FaProjectDiagram />, label: "Projects", href: "#projects" },
-    { icon: <FaEnvelope />, label: "Contact", href: "#contact" },
+    { icon: Home, label: "Home", href: "#hero" },
+    { icon: User, label: "About", href: "#about" },
+    { icon: FolderKanban, label: "Projects", href: "#projects" },
+    { icon: Mail, label: "Contact", href: "#contact" },
+    { icon: MessageSquare, label: "Testimonial", href: "#testimonial" },
+    { icon: Briefcase, label: "Experience", href: "#contact" },
+
   ];
 
   useEffect(() => {
     const menu = menuRef.current;
     const button = buttonRef.current;
-    
-    // Ensure the initial state for the 'X' icon is correct before running the animation.
-    if (!menu || !button) return;
+    const circle = circleRef.current;
 
-    // --- GSAP Animation Logic ---
+    if (!menu || !button || !circle) return;
+
     if (open) {
-      // Animate button rotation (FaBars hides, FaTimes shows)
-      gsap.to(button, { rotation: 45, duration: 0.3, ease: "power2.out" });
-      gsap.to(button.children[0], { opacity: 0, duration: 0.1 }); // Hide FaBars
-      gsap.to(button.children[1], { opacity: 1, duration: 0.1, delay: 0.2 }); // Show FaTimes
+      // Rotate button
+      gsap.to(button, {
+        rotation: 90,
+        duration: 0.4,
+        ease: "power2.out",
+      });
 
-      // Animate menu items appearing with stagger (Downward motion for top position)
+      // Expand circle
+      gsap.to(circle, {
+        scale: 1.2,
+        duration: 0.3,
+        ease: "power2.out",
+      });
+
+      // Stagger menu items with radial layout
       gsap.fromTo(
         menu.children,
-        { y: -20, opacity: 0, scale: 0.8 }, // Start from above (-20)
         {
+          x: 0,
           y: 0,
+          opacity: 0,
+          scale: 0,
+        },
+        {
+          x: (i) => -Math.cos((i * Math.PI) / 8) * 120,
+          y: (i) => Math.sin((i * Math.PI) / 8) * 120,
           opacity: 1,
           scale: 1,
-          duration: 0.4,
-          stagger: 0.1,
-          ease: "back.out(1.7)",
-          delay: 0.1,
-          // Set click handler to close menu on item click
-          onComplete: () => {
-            gsap.set(menu.children, { pointerEvents: 'auto' });
-          }
+          duration: 0.5,
+          stagger: 0.08,
+          ease: "back.out(2)",
         }
       );
     } else {
-      // Animate button back
-      gsap.to(button, { rotation: 0, duration: 0.3, ease: "power2.out" });
-      gsap.to(button.children[0], { opacity: 1, duration: 0.1, delay: 0.2 }); // Show FaBars
-      gsap.to(button.children[1], { opacity: 0, duration: 0.1 }); // Hide FaTimes
+      // Reset button
+      gsap.to(button, {
+        rotation: 0,
+        duration: 0.4,
+        ease: "power2.out",
+      });
 
-      // Animate menu items disappearing (Upward motion for top position)
-      gsap.to(menu.children, {
-        y: -20, // Move items up
-        opacity: 0,
-        scale: 0.8,
+      // Shrink circle
+      gsap.to(circle, {
+        scale: 1,
         duration: 0.3,
-        stagger: 0.05,
         ease: "power2.in",
-        onStart: () => {
-             gsap.set(menu.children, { pointerEvents: 'none' }); // Disable clicks during hide animation
-        }
+      });
+
+      // Hide menu items
+      gsap.to(menu.children, {
+        x: 0,
+        y: 0,
+        opacity: 0,
+        scale: 0,
+        duration: 0.3,
+        stagger: 0.04,
+        ease: "power2.in",
       });
     }
   }, [open]);
 
-  // Handle click on menu item to close the menu
   const handleItemClick = () => {
-    // Only close the menu if it's currently open
-    if (open) {
-      setOpen(false);
-    }
+    if (open) setOpen(false);
   };
 
   return (
-    // 📐 Key Change: Positioning changed from bottom-8 to top-8, and items are now stacked vertically below the button.
-    <div className="fixed top-8 right-8 z-50 flex flex-col items-end">
-      
-    
+    <div className="fixed top-8 right-8 z-50">
+      {/* Menu Items Container */}
+      <div ref={menuRef} className="absolute top-0 right-10">
+        {menuItems.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <a
+              key={idx}
+              href={item.href}
+              onClick={handleItemClick}
+              className="absolute top-0 right-0 w-14 h-14 flex items-center justify-center text-white border border-pink-300 rounded-full shadow-lg hover:text-pink-500 transition-colors duration-300 group"
+              style={{
+                opacity: 0,
+                transform: "scale(0)",
+              }}
+            >
+              <Icon className="w-7 h-7 group-hover:scale-110 transition-transform duration-200" />
+              
+              {/* Label Tooltip */}
+              <span className="absolute right-full mr-3 px-3 py-1.5 bg-black text-white text-sm font-medium whitespace-nowrap rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                {item.label}
+              </span>
+            </a>
+          );
+        })}
+      </div>
 
-      {/* Floating Button */}
+      {/* Main Button */}
       <button
         ref={buttonRef}
         onClick={() => setOpen(!open)}
-        className="w-16 h-16 rounded-full text-white flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110  z-50"
+        className="relative w-16 h-16 flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-shadow duration-300"
         aria-expanded={open}
         aria-label={open ? "Close menu" : "Open menu"}
       >
-        {/* We use FaBars and FaTimes and control their opacity/rotation via GSAP */}
-        <FaBars size={40} className={`absolute ${open ? 'opacity-0' : 'opacity-100'}`} />
-        <FaTimes size={40} className={`absolute ${open ? 'opacity-100' : 'opacity-0'}`} />
+        {/* Background Circle Animation */}
+        <div
+          ref={circleRef}
+          className="absolute inset-0 opacity-30"
+          style={{ transform: "scale(1)" }}
+        />
+
+        {/* Icon Container */}
+        <div className="relative w-10 h-10">
+          <Menu
+            className={`absolute inset-0 w-10 h-10 transition-all duration-300 ${
+              open ? "opacity-0 rotate-90 scale-0" : "opacity-100 rotate-0 scale-100"
+            }`}
+          />
+          <X
+            className={`absolute inset-0 w-10 h-10 transition-all duration-300 ${
+              open ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-0"
+            }`}
+          />
+        </div>
       </button>
 
-      {/* Menu Items Container - Positioned above the button when open */}
-      <div ref={menuRef} className="flex flex-col items-end space-y-3 mt-4"> {/* Changed mb-4 to mt-4 */}
-        {menuItems.map((item, idx) => (
-          <a
-            key={idx}
-            href={item.href}
-            onClick={handleItemClick} // Close menu on click
-            className="group flex items-center space-x-3 bg-[var(--background)]/10 backdrop-blur-md hover:bg-gradient-to-r hover:from-pink-500 hover:to-purple-600 hover:text-white text-[var(--foreground)] px-5 py-3 rounded-full transition-all duration-300 shadow-xl hover:shadow-pink-500/25 border border-[var(--foreground)]/20 hover:border-pink-400/50"
-            // Initial positioning set by style for clean GSAP target
-            style={{
-              transform: `translateY(${open ? 0 : -20}px)`, // Items hide above (-20px)
-              opacity: open ? 1 : 0,
-              pointerEvents: open ? 'auto' : 'none', // Disable clicks when hidden
-            }}
-          >
-            <span className="font-semibold tracking-wide">{item.label}</span>
-            <span className="text-lg group-hover:scale-110 transition-transform duration-200">
-              {item.icon}
-            </span>
-          </a>
-        ))}
-      </div>
+      {/* Decorative Ring */}
+      <div
+        className={`absolute inset-0 w-16 h-16 rounded-full border border-pink-500/30 transition-all duration-500 ${
+          open ? "scale-[2.5] opacity-0" : "scale-100 opacity-100"
+        }`}
+        style={{ pointerEvents: "none" }}
+      />
     </div>
   );
 }

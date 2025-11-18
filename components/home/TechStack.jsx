@@ -100,7 +100,7 @@ export default function TechStack() {
   }, []); // Run once on mount
 
   return (
-    <section id="tech" className="relative py-24 bg-black text-white overflow-hidden">
+    <section id="tech" className="relative py-24 bg-black/30 text-white overflow-hidden">
       {/* Background Gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-blue-950/20 -z-10" />
 
